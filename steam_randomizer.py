@@ -7,9 +7,81 @@ from PIL import Image, ImageTk
 CONFIG_FILE = "steam_randomizer_config.json"
 cached_games, last_steam_id, current_banner_img = [], "", None
 
+LANGS = {
+    "ru": {
+        "lang_btn": "🌐 EN",
+        "theme_to_classic": "🎨 Тема: Steam 2003",
+        "theme_to_modern": "🎨 Тема: Современный",
+        "api_label": "Steam Web API Key:",
+        "api_help": "Где взять ключ?",
+        "profile_label": "SteamID64 или ссылка на профиль:",
+        "status_ready": "Введите API-ключ, профиль и выберите действие",
+        "banner_placeholder": "[ Здесь появится обложка игры ]",
+        "banner_na": "[ Обложка недоступна ]",
+        "btn_roll": "🎲 СЛУЧАЙНАЯ ИГРА",
+        "btn_comp": "🏆 ИГРЫ НА 100%",
+        "status_loading": "Определяю профиль и загружаю библиотеку...",
+        "status_scan_100": "Загружаю библиотеку для поиска 100% игр...",
+        "status_checking": "Проверяю ({total} игр): {name}...",
+        "status_banner": "Загружаю баннер: {name}...",
+        "status_found": "ПОДХОДЯЩАЯ ИГРА НАЙДЕНА:",
+        "ach_text": "Достижения: {u} из {t} ({p}%)",
+        "status_done": "Поиск завершен",
+        "no_games": "Подходящих игр не найдено!",
+        "err_title": "Ошибка",
+        "warn_title": "Внимание",
+        "warn_api": "Введите ваш Steam Web API Key.\nПолучить его можно по ссылке «Где взять ключ?».",
+        "warn_prof": "Введите SteamID64, короткий ID или ссылку на профиль Steam.",
+        "err_403": "Ошибка доступа (403). Проверьте правильность Steam Web API Key.",
+        "err_429": "Слишком много запросов (429). Подождите пару минут.",
+        "err_http": "Ошибка сервера Steam: HTTP {code}",
+        "err_prof": "Профиль «{prof}» не найден.",
+        "err_empty": "Список игр пуст. Откройте «Доступ к игровой информации» в настройках приватности Steam.",
+        "scan_progress": "Сканирую [{i}/{total}]: {name}...",
+        "scan_done": "Готово! Найдено игр на 100%: {count}",
+        "win_100_title": "Пройдено на 100% ({count})",
+        "win_100_hdr": "🏆 ИГРЫ НА 100% — ВСЕГО: {count}",
+        "win_100_empty": " Игр, пройденных на 100%, пока не найдено."
+    },
+    "en": {
+        "lang_btn": "🌐 RU",
+        "theme_to_classic": "🎨 Theme: Steam 2003",
+        "theme_to_modern": "🎨 Theme: Modern Steam",
+        "api_label": "Steam Web API Key:",
+        "api_help": "Get API Key",
+        "profile_label": "SteamID64 or Profile URL:",
+        "status_ready": "Enter API key, profile and choose an action",
+        "banner_placeholder": "[ Game banner will appear here ]",
+        "banner_na": "[ Banner unavailable ]",
+        "btn_roll": "🎲 RANDOM GAME",
+        "btn_comp": "🏆 100% GAMES",
+        "status_loading": "Resolving profile and loading library...",
+        "status_scan_100": "Loading library to scan 100% games...",
+        "status_checking": "Checking ({total} games): {name}...",
+        "status_banner": "Loading banner: {name}...",
+        "status_found": "MATCHING GAME FOUND:",
+        "ach_text": "Achievements: {u} of {t} ({p}%)",
+        "status_done": "Search completed",
+        "no_games": "No matching games found!",
+        "err_title": "Error",
+        "warn_title": "Warning",
+        "warn_api": "Please enter your Steam Web API Key.\nClick 'Get API Key' to obtain one.",
+        "warn_prof": "Please enter SteamID64, custom ID, or profile URL.",
+        "err_403": "Access denied (403). Please verify your Steam Web API Key.",
+        "err_429": "Too many requests (429). Please wait a couple of minutes.",
+        "err_http": "Steam server error: HTTP {code}",
+        "err_prof": "Steam profile '{prof}' not found.",
+        "err_empty": "Game list is empty. Set 'Game details' to Public in Steam privacy settings.",
+        "scan_progress": "Scanning [{i}/{total}]: {name}...",
+        "scan_done": "Done! 100% completed games found: {count}",
+        "win_100_title": "100% Completed ({count})",
+        "win_100_hdr": "🏆 100% COMPLETED GAMES — TOTAL: {count}",
+        "win_100_empty": " No 100% completed games found yet."
+    }
+}
+
 THEMES = {
     "modern": {
-        "switch": "🎨 Тема: Steam 2003 (CS 1.6)",
         "bg": "#1b2838", "panel": "#171a21", "card": "#2a475e",
         "fg": "#c7d5e0", "title": "#ffffff", "accent": "#66c0f4", "status": "#8f98a0",
         "entry_bg": "#2a3f5a", "entry_fg": "#ffffff",
@@ -17,7 +89,6 @@ THEMES = {
         "sec_bg": "#2a475e", "sec_fg": "#66c0f4", "font": "Segoe UI", "rel": "flat", "bd": 0
     },
     "classic": {
-        "switch": "🎨 Тема: Современный Steam",
         "bg": "#4c5844", "panel": "#3e4637", "card": "#3e4637",
         "fg": "#d8ded3", "title": "#c4b550", "accent": "#c4b550", "status": "#a0aa95",
         "entry_bg": "#3e4637", "entry_fg": "#d8ded3",
@@ -26,6 +97,10 @@ THEMES = {
     }
 }
 
+def tr(key, **kwargs):
+    text = LANGS.get(current_lang, LANGS["ru"]).get(key, key)
+    return text.format(**kwargs) if kwargs else text
+
 def load_config():
     if os.path.exists(CONFIG_FILE):
         try:
@@ -33,15 +108,17 @@ def load_config():
                 d = json.load(f)
                 if d.get("theme") not in THEMES:
                     d["theme"] = "modern"
+                if d.get("lang") not in LANGS:
+                    d["lang"] = "ru"
                 return d
         except Exception:
             pass
-    return {"api_key": "", "profile": "", "theme": "modern"}
+    return {"api_key": "", "profile": "", "theme": "modern", "lang": "ru"}
 
-def save_config(api_key, profile, theme):
+def save_config(api_key, profile, theme, lang):
     try:
         with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-            json.dump({"api_key": api_key, "profile": profile, "theme": theme}, f)
+            json.dump({"api_key": api_key, "profile": profile, "theme": theme, "lang": lang}, f)
     except Exception:
         pass
 
@@ -49,16 +126,16 @@ def api_get(api_key, iface, method, ver, params):
     params.update({"key": api_key, "format": "json"})
     host = "https://" + "api." + "steampowered.com"
     url = f"{host}/{iface}/{method}/{ver}/?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(url, headers={"User-Agent": "SteamRandomizer/3.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "SteamRandomizer/3.1"})
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         if e.code == 403:
-            raise ValueError("Ошибка доступа (403). Проверьте правильность введённого Steam Web API Key.")
+            raise ValueError(tr("err_403"))
         if e.code == 429:
-            raise ValueError("Слишком много запросов (429). Подождите пару минут.")
-        raise ValueError(f"Ошибка сервера Steam: HTTP {e.code}")
+            raise ValueError(tr("err_429"))
+        raise ValueError(tr("err_http", code=e.code))
 
 def fetch_banner(appid):
     urls = []
@@ -102,14 +179,14 @@ def resolve_steam_id(api_key, user_input):
     resp = api_get(api_key, "ISteamUser", "ResolveVanityURL", "v0001", {"vanityurl": vanity}).get("response", {})
     if resp.get("success") == 1 and "steamid" in resp:
         return resp["steamid"]
-    raise ValueError(f"Профиль «{user_input}» не найден.")
+    raise ValueError(tr("err_prof", prof=user_input))
 
 def get_owned_games(api_key, steam_id):
     games = api_get(api_key, "IPlayerService", "GetOwnedGames", "v0001", {
         "steamid": steam_id, "include_appinfo": 1, "include_played_free_games": 1
     }).get("response", {}).get("games", [])
     if not games:
-        raise ValueError("Список игр пуст. Откройте «Доступ к игровой информации» в настройках приватности Steam.")
+        raise ValueError(tr("err_empty"))
     return games
 
 def get_ach_counts(api_key, steam_id, appid):
@@ -145,43 +222,43 @@ def find_random_game(api_key, user_input):
         for game in pool:
             appid = game["appid"]
             name = game.get("name", f"AppID {appid}")
-            root.after(0, lambda n=name: lbl_status.config(text=f"Проверяю ({len(cached_games)} игр): {n}..."))
+            root.after(0, lambda n=name: lbl_status.config(text=tr("status_checking", total=len(cached_games), name=n)))
 
             counts = get_ach_counts(api_key, steam_id, appid)
             if counts is not None and counts[0] < counts[1]:
                 unlocked, total = counts
-                root.after(0, lambda n=name: lbl_status.config(text=f"Загружаю баннер: {n}..."))
+                root.after(0, lambda n=name: lbl_status.config(text=tr("status_banner", name=n)))
                 pil_img = fetch_banner(appid)
                 def _show(n=name, u=unlocked, t=total, im=pil_img):
                     global current_banner_img
-                    lbl_status.config(text="ПОДХОДЯЩАЯ ИГРА НАЙДЕНА:")
+                    lbl_status.config(text=tr("status_found"))
                     lbl_result.config(text=n)
-                    lbl_progress.config(text=f"Достижения: {u} из {t} ({round(u / t * 100, 1)}%)")
+                    lbl_progress.config(text=tr("ach_text", u=u, t=t, p=round(u / t * 100, 1)))
                     if im:
                         current_banner_img = ImageTk.PhotoImage(im)
                         lbl_banner.config(image=current_banner_img, text="", width=400, height=187)
                     else:
                         current_banner_img = None
-                        lbl_banner.config(image="", text="[ Обложка недоступна ]", width=55, height=11)
+                        lbl_banner.config(image="", text=tr("banner_na"), width=55, height=11)
                     set_buttons_state(tk.NORMAL)
                 root.after(0, _show)
                 return
 
-        root.after(0, lambda: (lbl_status.config(text="Поиск завершен"), lbl_result.config(text="Подходящих игр не найдено!"), set_buttons_state(tk.NORMAL)))
+        root.after(0, lambda: (lbl_status.config(text=tr("status_done")), lbl_result.config(text=tr("no_games")), set_buttons_state(tk.NORMAL)))
     except Exception as e:
         err = str(e)
-        root.after(0, lambda: (messagebox.showerror("Ошибка", err), lbl_status.config(text="Произошла ошибка"), set_buttons_state(tk.NORMAL)))
+        root.after(0, lambda: (messagebox.showerror(tr("err_title"), err), lbl_status.config(text=tr("err_title")), set_buttons_state(tk.NORMAL)))
 
 def show_completed_window(completed_list):
     t, f = THEMES[current_theme_key], THEMES[current_theme_key]["font"]
     is_cl = (current_theme_key == "classic")
     win = tk.Toplevel(root)
-    win.title(f"Пройдено на 100% ({len(completed_list)})")
+    win.title(tr("win_100_title", count=len(completed_list)))
     win.geometry("430x420")
     win.resizable(False, False)
     win.config(bg=t["bg"])
 
-    hdr = tk.Label(win, text=f"🏆 ИГРЫ НА 100% — ВСЕГО: {len(completed_list)}", bg=t["panel"], fg=t["title"], font=(f, 10, "bold"), pady=10)
+    hdr = tk.Label(win, text=tr("win_100_hdr", count=len(completed_list)), bg=t["panel"], fg=t["title"], font=(f, 10, "bold"), pady=10)
     hdr.pack(fill="x")
 
     frame = tk.Frame(win, bg=t["bg"])
@@ -199,7 +276,7 @@ def show_completed_window(completed_list):
         for idx, (name, total) in enumerate(sorted(completed_list, key=lambda x: x[0].lower()), 1):
             lb.insert(tk.END, f" {idx}. {name}  [{total}/{total}]")
     else:
-        lb.insert(tk.END, " Игр, пройденных на 100%, пока не найдено.")
+        lb.insert(tk.END, tr("win_100_empty"))
     lb.pack(side="left", fill="both", expand=True)
     sb.config(command=lb.yview)
 
@@ -216,41 +293,41 @@ def scan_all_completed(api_key, user_input):
         for i, game in enumerate(cached_games, 1):
             appid = game["appid"]
             name = game.get("name", f"AppID {appid}")
-            root.after(0, lambda idx=i, n=name: lbl_status.config(text=f"Сканирую [{idx}/{total_games}]: {n}..."))
+            root.after(0, lambda idx=i, n=name: lbl_status.config(text=tr("scan_progress", i=idx, total=total_games, name=n)))
             counts = get_ach_counts(api_key, steam_id, appid)
             if counts is not None and counts[0] == counts[1]:
                 completed.append((name, counts[1]))
 
         def _done():
-            lbl_status.config(text=f"Готово! Найдено игр на 100%: {len(completed)}")
+            lbl_status.config(text=tr("scan_done", count=len(completed)))
             set_buttons_state(tk.NORMAL)
             show_completed_window(completed)
         root.after(0, _done)
     except Exception as e:
         err = str(e)
-        root.after(0, lambda: (messagebox.showerror("Ошибка", err), lbl_status.config(text="Произошла ошибка"), set_buttons_state(tk.NORMAL)))
+        root.after(0, lambda: (messagebox.showerror(tr("err_title"), err), lbl_status.config(text=tr("err_title")), set_buttons_state(tk.NORMAL)))
 
-def validate_and_run(worker_fn, start_msg):
+def validate_and_run(worker_fn, start_msg_key):
     api_key = entry_api.get().strip()
     prof = entry_profile.get().strip()
     if not api_key:
-        messagebox.showwarning("Внимание", "Введите ваш Steam Web API Key.\nПолучить его можно по ссылке «Где взять ключ?».")
+        messagebox.showwarning(tr("warn_title"), tr("warn_api"))
         return
     if not prof:
-        messagebox.showwarning("Внимание", "Введите SteamID64, короткий ID или ссылку на профиль Steam.")
+        messagebox.showwarning(tr("warn_title"), tr("warn_prof"))
         return
-    save_config(api_key, prof, current_theme_key)
+    save_config(api_key, prof, current_theme_key, current_lang)
     set_buttons_state(tk.DISABLED)
-    lbl_status.config(text=start_msg)
+    lbl_status.config(text=tr(start_msg_key))
     threading.Thread(target=worker_fn, args=(api_key, prof), daemon=True).start()
 
 def start_roll():
     lbl_result.config(text="...")
     lbl_progress.config(text="")
-    validate_and_run(find_random_game, "Определяю профиль и загружаю библиотеку...")
+    validate_and_run(find_random_game, "status_loading")
 
 def start_completed_scan():
-    validate_and_run(scan_all_completed, "Загружаю библиотеку для поиска 100% игр...")
+    validate_and_run(scan_all_completed, "status_scan_100")
 
 def open_api_help(event=None):
     url = "https://" + "steamcommunity.com" + "/dev/apikey"
@@ -264,49 +341,61 @@ def toggle_api_visibility():
         entry_api.config(show="*")
         btn_eye.config(text="👁")
 
-def apply_theme(key):
-    global current_theme_key
-    current_theme_key = key
-    t, f = THEMES[key], THEMES[key]["font"]
-    is_cl = (key == "classic")
+def apply_ui_state():
+    t, f = THEMES[current_theme_key], THEMES[current_theme_key]["font"]
+    is_cl = (current_theme_key == "classic")
+    theme_lbl = tr("theme_to_classic") if current_theme_key == "modern" else tr("theme_to_modern")
+
     root.config(bg=t["bg"])
     top_bar.config(bg=t["panel"], relief=t["rel"], bd=t["bd"])
     lbl_brand.config(bg=t["panel"], fg=t["title"], font=(f, 11, "bold"))
-    btn_theme.config(text=t["switch"], bg=t["sec_bg"], fg=t["sec_fg"], activebackground=t["btn_act"], activeforeground=t["title"], font=(f, 8, "bold"), relief=t["rel"], bd=t["bd"])
+
+    btn_lang.config(text=tr("lang_btn"), bg=t["sec_bg"], fg=t["sec_fg"], activebackground=t["btn_act"], activeforeground=t["title"], font=(f, 8, "bold"), relief=t["rel"], bd=t["bd"])
+    btn_theme.config(text=theme_lbl, bg=t["sec_bg"], fg=t["sec_fg"], activebackground=t["btn_act"], activeforeground=t["title"], font=(f, 8, "bold"), relief=t["rel"], bd=t["bd"])
 
     frame_inputs.config(bg=t["bg"])
     api_hdr_frame.config(bg=t["bg"])
-    lbl_api_title.config(bg=t["bg"], fg=t["fg"], font=(f, 9, "bold"))
-    lbl_api_link.config(bg=t["bg"], fg=t["accent"], font=(f, 8, "underline"))
+    lbl_api_title.config(text=tr("api_label"), bg=t["bg"], fg=t["fg"], font=(f, 9, "bold"))
+    lbl_api_link.config(text=tr("api_help"), bg=t["bg"], fg=t["accent"], font=(f, 8, "underline"))
     api_row.config(bg=t["bg"])
     entry_api.config(bg=t["entry_bg"], fg=t["entry_fg"], insertbackground=t["entry_fg"], font=(f, 10), relief="sunken" if is_cl else "flat", bd=2 if is_cl else 4)
     btn_eye.config(bg=t["sec_bg"], fg=t["sec_fg"], activebackground=t["btn_act"], font=(f, 9), relief=t["rel"], bd=t["bd"])
 
-    lbl_input_title.config(bg=t["bg"], fg=t["fg"], font=(f, 9, "bold"))
+    lbl_input_title.config(text=tr("profile_label"), bg=t["bg"], fg=t["fg"], font=(f, 9, "bold"))
     entry_profile.config(bg=t["entry_bg"], fg=t["entry_fg"], insertbackground=t["entry_fg"], font=(f, 10), relief="sunken" if is_cl else "flat", bd=2 if is_cl else 4)
 
     card_frame.config(bg=t["card"], relief="sunken" if is_cl else "flat", bd=2 if is_cl else 0)
     lbl_status.config(bg=t["card"], fg=t["status"], font=(f, 9))
     lbl_banner.config(bg=t["panel"], fg=t["status"], font=(f, 9), relief="sunken" if is_cl else "flat", bd=2 if is_cl else 0)
+    if current_banner_img is None:
+        lbl_banner.config(text=tr("banner_placeholder"))
     lbl_result.config(bg=t["card"], fg=t["title"], font=(f, 13, "bold"))
     lbl_progress.config(bg=t["card"], fg=t["accent"], font=(f, 10, "bold"))
 
     btn_frame.config(bg=t["bg"])
-    btn_roll.config(bg=t["btn_bg"], fg=t["btn_fg"], activebackground=t["btn_act"], activeforeground=t["title"], font=(f, 10, "bold"), relief=t["rel"], bd=t["bd"])
-    btn_completed.config(bg=t["sec_bg"], fg=t["sec_fg"], activebackground=t["btn_act"], activeforeground=t["title"], font=(f, 10, "bold"), relief=t["rel"], bd=t["bd"])
+    btn_roll.config(text=tr("btn_roll"), bg=t["btn_bg"], fg=t["btn_fg"], activebackground=t["btn_act"], activeforeground=t["title"], font=(f, 10, "bold"), relief=t["rel"], bd=t["bd"])
+    btn_completed.config(text=tr("btn_comp"), bg=t["sec_bg"], fg=t["sec_fg"], activebackground=t["btn_act"], activeforeground=t["title"], font=(f, 10, "bold"), relief=t["rel"], bd=t["bd"])
 
 def toggle_theme():
-    nxt = "classic" if current_theme_key == "modern" else "modern"
-    apply_theme(nxt)
-    save_config(entry_api.get().strip(), entry_profile.get().strip(), nxt)
+    global current_theme_key
+    current_theme_key = "classic" if current_theme_key == "modern" else "modern"
+    apply_ui_state()
+    save_config(entry_api.get().strip(), entry_profile.get().strip(), current_theme_key, current_lang)
 
-# === Запуск окна ===
+def toggle_lang():
+    global current_lang
+    current_lang = "en" if current_lang == "ru" else "ru"
+    lbl_status.config(text=tr("status_ready"))
+    apply_ui_state()
+    save_config(entry_api.get().strip(), entry_profile.get().strip(), current_theme_key, current_lang)
+
 config = load_config()
 current_theme_key = config.get("theme", "modern")
+current_lang = config.get("lang", "ru")
 
 root = tk.Tk()
 root.title("STEAM // Randomizer 100%")
-root.geometry("460x580")
+root.geometry("475x580")
 root.resizable(False, False)
 
 base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -314,11 +403,14 @@ icon_path = os.path.join(base_path, "icon.ico")
 if os.path.exists(icon_path):
     root.iconbitmap(icon_path)
 
-top_bar = tk.Frame(root, padx=14, pady=10)
+top_bar = tk.Frame(root, padx=12, pady=10)
 top_bar.pack(fill="x")
 lbl_brand = tk.Label(top_bar, text="STEAM RANDOMIZER 100%")
 lbl_brand.pack(side="left")
-btn_theme = tk.Button(top_bar, command=toggle_theme, padx=8, pady=3, cursor="hand2")
+
+btn_lang = tk.Button(top_bar, command=toggle_lang, padx=7, pady=3, cursor="hand2")
+btn_lang.pack(side="right", padx=(5, 0))
+btn_theme = tk.Button(top_bar, command=toggle_theme, padx=7, pady=3, cursor="hand2")
 btn_theme.pack(side="right")
 
 frame_inputs = tk.Frame(root)
@@ -326,9 +418,9 @@ frame_inputs.pack(pady=(12, 6), padx=20, fill="x")
 
 api_hdr_frame = tk.Frame(frame_inputs)
 api_hdr_frame.pack(fill="x")
-lbl_api_title = tk.Label(api_hdr_frame, text="Steam Web API Key:")
+lbl_api_title = tk.Label(api_hdr_frame)
 lbl_api_title.pack(side="left")
-lbl_api_link = tk.Label(api_hdr_frame, text="Где взять ключ?", cursor="hand2")
+lbl_api_link = tk.Label(api_hdr_frame, cursor="hand2")
 lbl_api_link.pack(side="right")
 lbl_api_link.bind("<Button-1>", open_api_help)
 
@@ -340,7 +432,7 @@ entry_api.insert(0, config.get("api_key", ""))
 btn_eye = tk.Button(api_row, text="👁", command=toggle_api_visibility, padx=6, cursor="hand2")
 btn_eye.pack(side="right", padx=(5, 0))
 
-lbl_input_title = tk.Label(frame_inputs, text="SteamID64 или ссылка на профиль:")
+lbl_input_title = tk.Label(frame_inputs)
 lbl_input_title.pack(anchor="w")
 entry_profile = tk.Entry(frame_inputs)
 entry_profile.pack(fill="x", pady=(4, 0))
@@ -348,19 +440,21 @@ entry_profile.insert(0, config.get("profile", ""))
 
 card_frame = tk.Frame(root, padx=10, pady=10)
 card_frame.pack(pady=8, padx=20, fill="both", expand=True)
-lbl_status = tk.Label(card_frame, text="Введите API-ключ, профиль и выберите действие")
+lbl_status = tk.Label(card_frame, text=tr("status_ready"))
 lbl_status.pack(pady=(0, 8))
-lbl_banner = tk.Label(card_frame, text="[ Здесь появится обложка игры ]", width=55, height=11)
+lbl_banner = tk.Label(card_frame, width=55, height=11)
 lbl_banner.pack(pady=2)
 lbl_result = tk.Label(card_frame, text="—", wraplength=400)
 lbl_result.pack(pady=(10, 4))
 lbl_progress = tk.Label(card_frame, text="")
 lbl_progress.pack(pady=(0, 4))
+
 btn_frame = tk.Frame(root)
 btn_frame.pack(pady=(4, 16), padx=20, fill="x")
-btn_roll = tk.Button(btn_frame, text="🎲 СЛУЧАЙНАЯ ИГРА", command=start_roll, padx=14, pady=9, cursor="hand2")
+btn_roll = tk.Button(btn_frame, command=start_roll, padx=14, pady=9, cursor="hand2")
 btn_roll.pack(side="left", expand=True, fill="x", padx=(0, 5))
-btn_completed = tk.Button(btn_frame, text="🏆 ИГРЫ НА 100%", command=start_completed_scan, padx=14, pady=9, cursor="hand2")
+btn_completed = tk.Button(btn_frame, command=start_completed_scan, padx=14, pady=9, cursor="hand2")
 btn_completed.pack(side="right", expand=True, fill="x", padx=(5, 0))
-apply_theme(current_theme_key)
+
+apply_ui_state()
 root.mainloop()
