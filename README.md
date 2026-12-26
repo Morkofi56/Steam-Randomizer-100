@@ -1,69 +1,122 @@
 # 🎲 Steam Randomizer 100%
 
-Небольшая утилита на Python для охотников за достижениями в Steam. Помогает выбрать случайную игру из библиотеки, в которой ещё не выбиты все достижения, а также показывает список игр, уже пройденных на 100%. Которую написала неросеть Gemini.
+Десктопная утилита на Python для охотников за достижениями в Steam. Программа случайным образом выбирает игру из вашей библиотеки, в которой ещё остались невыбитые достижения, загружает её обложку и позволяет посмотреть полный список игр, уже пройденных на 100%.
+
+---
 
 ## ✨ Возможности
-* **Умный рандом:** выбирает случайную игру из библиотеки, автоматически пропуская игры без достижений и игры, уже завершённые на 100%.
-* **Баннеры игр:** подгружает обложку выбранной игры напрямую из Steam.
-* **Список 100% игр:** сканирует библиотеку и выводит все полностью пройденные игры.
-* **Две темы оформления:** современный тёмный стиль Steam и классический оливковый интерфейс Steam 2003 (в стиле Half-Life 1 / CS 1.6).
+* **Умный рандом:** выбирает случайную игру из вашей библиотеки, автоматически исключая игры без достижений и игры, уже завершённые на 100%.
+* **Баннеры игр:** подгружает официальную обложку выбранной игры напрямую из базы Steam.
+* **Список 100% игр:** сканирует библиотеку и открывает отдельное окно со всеми полностью пройденными играми и счётчиком достижений.
+* **Безопасность:** API-ключ и SteamID вводятся в окне программы, скрываются звёздочками (с возможностью просмотра по кнопке `👁`) и сохраняются локально в `steam_randomizer_config.json`.
+* **Универсальный ввод профиля:** поддерживает 17-значный `SteamID64`, короткий ID или полную ссылку на профиль.
 
-<img width="456" height="549" alt="modern" src="https://github.com/user-attachments/assets/dfc78347-0e81-4fe7-9749-389af76bc27e" /> <img width="457" height="550" alt="modern1" src="https://github.com/user-attachments/assets/fb50dd69-9ded-4b9b-b1cf-fe717c29b4d9" /> <img width="423" height="437" alt="modern2" src="https://github.com/user-attachments/assets/7e0935a3-2422-4c94-9af7-5c5fb7560d36" />
+---
 
-<img width="448" height="550" alt="classic" src="https://github.com/user-attachments/assets/db98ab76-8a5d-423d-be04-bc84840cabd7" /> <img width="457" height="549" alt="classic1" src="https://github.com/user-attachments/assets/360cf798-28b7-4c25-8743-e2a4f8d217e4" /> <img width="423" height="439" alt="classic2" src="https://github.com/user-attachments/assets/ee387f2a-59ff-4b3f-bad1-a43610012fd7" />
+## 🎨 Интерфейс и темы оформления
+В правом верхнем углу программы доступна кнопка мгновенного переключения между двумя стилями оформления (выбранная тема сохраняется при перезапуске):
 
+| Современный Steam | Классический Steam 2003 (CS 1.6 / HL1) |
+| :---: | :---: |
+| ![Современная тема](<img width="450" height="596" alt="image" src="https://github.com/user-attachments/assets/c75a7989-b254-4ce5-a441-c9c381f75441" />
+) | ![Классическая тема](<img width="447" height="604" alt="image" src="https://github.com/user-attachments/assets/2fa9f12b-53f6-48a3-a920-d3f9572b27b5" />
+) |
+| Тёмно-синяя палитра современного клиента Steam (`#1b2838`), голубые акценты (`#66c0f4`) и плоские кнопки. | Оливково-зелёный интерфейс VGUI (`#4c5844`), рельефные рамки, шрифт `Tahoma` и золотистые заголовки (`#c4b550`). |
 
-* **Простой ввод:** достаточно ввести `SteamID64`, короткий ID или обычную ссылку на профиль.
+---
 
-## 🚀 Запуск из исходного кода
-1. Установите Python 3.10+ и библиотеку для работы с изображениями:
+## 🔑 Как получить Steam Web API Key (Гайд)
+Для работы программы требуется бесплатный личный ключ **Steam Web API Key** (он используется только для чтения списка ваших игр и достижений и никуда не передаётся):
+
+1. Авторизуйтесь в браузере на странице регистрации ключа: [https://steamcommunity.com](https://steamcommunity.com) *(или нажмите кнопку **«Где взять ключ?»** прямо в окне программы)*.
+2. В поле **«Имя домена» (Domain Name)** введите любое слово на латинице, например: `randomizer` или `localhost`.
+3. Поставьте галочку согласия с условиями использования Steam Web API и нажмите **«Зарегистрировать» (Register)**.
+4. Скопируйте появившийся 32-значный код из строки **«Ключ» (Key)** и вставьте его в первое поле программы.
+
+> **Важно:** Чтобы программа смогла прочитать вашу библиотеку, в настройках приватности профиля Steam пункты **«Мой профиль»** и **«Доступ к игровой информации»** должны быть установлены в положение **«Открытый»**.
+
+---
+
+## 🚀 Установка и запуск
+
+### Вариант 1. Готовый `.exe` (Windows)
+1. Перейдите в раздел **[Releases](../../releases)** справа на странице репозитория.
+2. Скачайте последний файл `steam_randomizer.exe` и запустите его.
+
+### Вариант 2. Запуск из исходного кода (Python 3.10+)
+1. Скачайте репозиторий или файл `steam_randomizer.py`.
+2. Установите библиотеку для обработки изображений:
    ```bash
-   pip install -r requirements.txt
+   pip install Pillow
    ```
-2. Получите бесплатный ключ на странице [Steam Web API Key](https://steamcommunity.com) и впишите его в переменную `BUILTIN_API_KEY` в начале файла `steam_randomizer.py`.
 3. Запустите программу:
    ```bash
    python steam_randomizer.py
    ```
 
-## 📦 Сборка в `.exe`
+---
+
+## 📦 Самостоятельная сборка в `.exe`
+Если вы хотите собрать исполняемый файл самостоятельно (поместите файл иконки `icon.ico` в папку со скриптом):
 ```bash
 python -m PyInstaller --onefile --noconsole --icon=icon.ico --add-data "icon.ico;." steam_randomizer.py
 ```
 
-> **Примечание:** Для работы программы в настройках приватности вашего профиля Steam пункты *«Мой профиль»* и *«Доступ к игровой информации»* должны быть установлены в положение **«Открытый»**.
-
-
 # 🎲 Steam Randomizer 100%
 
-A small Python utility for Steam achievement hunters. It helps you select a random game from your library that doesn't yet have all its achievements unlocked, and also displays a list of games you’ve already completed 100%. Written by the Gemini AI.
+A desktop utility written in Python, designed for Steam achievement hunters. The program randomly selects a game from your library that still has unearned achievements, displays its cover art, and lets you view a complete list of games you have already completed 100%.
+---
 
 ## ✨ Features
-* **Smart Randomizer:** Selects a random game from your library, automatically skipping titles that lack achievements or have already been 100% completed.
-* **Game Banners:** Fetches the cover art for the selected game directly from Steam.
-* **100% Completed Games List:** Scans your library and displays all games you have fully completed.
-* **Two Visual Themes:** Choose between the modern dark Steam style or the classic olive-green interface from Steam 2003 (reminiscent of *Half-Life 1* / *CS 1.6*).
-* <img width="456" height="549" alt="modern" src="https://github.com/user-attachments/assets/dfc78347-0e81-4fe7-9749-389af76bc27e" /> <img width="457" height="550" alt="modern1" src="https://github.com/user-attachments/assets/fb50dd69-9ded-4b9b-b1cf-fe717c29b4d9" /> <img width="423" height="437" alt="modern2" src="https://github.com/user-attachments/assets/7e0935a3-2422-4c94-9af7-5c5fb7560d36" />
+* **Smart Randomizer:** Selects a random game from your library, automatically excluding titles that lack achievements or have already been 100% completed.
+* **Game Banners:** Fetches the official cover art for the selected game directly from the Steam database.
+* **100% Completed Games List:** Scans your library and opens a separate window displaying all games you have fully completed, along with an achievement counter.
+* **Security:** Your API key and SteamID are entered within the application, masked by asterisks (with an option to reveal them by clicking the `👁` icon), and stored locally in a file named `steam_randomizer_config.json`.
+* **Flexible Profile Input:** Supports 17-digit `SteamID64` values, short IDs, or full profile URLs.
+* ---
 
-<img width="448" height="550" alt="classic" src="https://github.com/user-attachments/assets/db98ab76-8a5d-423d-be04-bc84840cabd7" /> <img width="457" height="549" alt="classic1" src="https://github.com/user-attachments/assets/360cf798-28b7-4c25-8743-e2a4f8d217e4" /> <img width="423" height="439" alt="classic2" src="https://github.com/user-attachments/assets/ee387f2a-59ff-4b3f-bad1-a43610012fd7" />
+## 🎨 Interface and Themes
+In the top-right corner of the program, there is a button that allows you to instantly switch between two visual styles (your chosen theme is saved even after restarting the application):
 
+| Modern Steam | Classic Steam 2003 (CS 1.6 / HL1) |
+| :---: | :---: |
+| ![Modern Theme](<img width="450" height="596" alt="image" src="https://github.com/user-attachments/assets/c75a7989-b254-4ce5-a441-c9c381f75441" />) | ![Classic Theme](<img width="447" height="604" alt="image" src="https://github.com/user-attachments/assets/2fa9f12b-53f6-48a3-a920-d3f9572b27b5" />) |
+| Features the dark blue color palette of the modern Steam client (`#1b2838`), light blue accents (`#66c0f4`), and flat-style buttons. | Features the olive-green VGUI interface (`#4c5844`), beveled borders, the `Tahoma` font, and gold-colored headers (`#c4b550`). |
 
-* **Simple Input:** Just enter your `SteamID64`, short ID, or a standard link to your Steam profile.
+---
+--
 
-## 🚀 Running from Source Code
-1. Install Python 3.10+ and the required image-processing library:
+## 🔑 How to Get a Steam Web API Key (Guide)
+The program requires a free, personal **Steam Web API Key** (this is used solely to read your list of games and achievements; it is never shared or transmitted elsewhere):
+
+1. Log in to your account via your browser at [https://steamcommunity.com](https://steamcommunity.com) *(or click the **"Where can I get a key?"** button directly within the program window)*.
+2. In the **"Domain Name"** field, enter any word using Latin characters—for example: `randomizer` or `localhost`.
+3. Check the box to agree to the Steam Web API Terms of Use, then click **"Register"**.
+4. Copy the 32-character code that appears in the **"Key"** field and paste it into the first input field in the program.
+
+**Important:** For the program to be able to read your library, the **"My profile"** and **"Game details"** settings in your Steam profile privacy settings must both be set to **"Public"**.
+
+---
+
+🚀Installation and Execution
+
+### Option 1. Ready-to-use `.exe` (Windows)
+1. Go to the **[Releases](../../releases)** section on the right side of the repository page.
+2. Download the latest `steam_randomizer.exe` file and run it.
+
+### Option 2. Running from source code (Python 3.10+)
+1. Download the repository or the `steam_randomizer.py` file.
+2. Install the image processing library:
    ```bash
-   pip install -r requirements.txt
+   pip install Pillow
    ```
-2. Obtain a free key from the [Steam Web API Key](https://steamcommunity.com) page and enter it into the `BUILTIN_API_KEY` variable at the beginning of the `steam_randomizer.py` file.
 3. Run the program:
    ```bash
    python steam_randomizer.py
    ```
 
-## 📦 Building into an `.exe`
+   ## 📦 Building the `.exe` yourself
+If you would like to build the executable file yourself (place an `icon.ico` file in the same folder as the script):
 ```bash
 python -m PyInstaller --onefile --noconsole --icon=icon.ico --add-data "icon.ico;." steam_randomizer.py
 ```
-
-> **Note:** For the program to work, the *“My Profile”* and *“Game Details”* settings in your Steam profile privacy settings must be set to **“Public”**.
