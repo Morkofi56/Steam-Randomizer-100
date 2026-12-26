@@ -18,7 +18,7 @@
 
 | Современный Steam | Классический Steam 2003 (CS 1.6 / HL1) |
 | :---: | :---: |
-| ![Современная тема](<img width="450" height="596" alt="image" src="https://github.com/user-attachments/assets/c75a7989-b254-4ce5-a441-c9c381f75441" />) | ![Классическая тема](<img width="447" height="604" alt="image" src="https://github.com/user-attachments/assets/2fa9f12b-53f6-48a3-a920-d3f9572b27b5" />) |
+| ![Современная тема]( <img width="450" height="596" alt="image" src="https://github.com/user-attachments/assets/c75a7989-b254-4ce5-a441-c9c381f75441" /> ) | ![Классическая тема]( <img width="447" height="604" alt="image" src="https://github.com/user-attachments/assets/2fa9f12b-53f6-48a3-a920-d3f9572b27b5" /> ) |
 | Тёмно-синяя палитра современного клиента Steam (`#1b2838`), голубые акценты (`#66c0f4`) и плоские кнопки. | Оливково-зелёный интерфейс VGUI (`#4c5844`), рельефные рамки, шрифт `Tahoma` и золотистые заголовки (`#c4b550`). |
 
 ---
@@ -78,7 +78,7 @@ In the top-right corner of the program, there is a button that allows you to ins
 
 | Modern Steam | Classic Steam 2003 (CS 1.6 / HL1) |
 | :---: | :---: |
-| ![Modern Theme](<img width="450" height="596" alt="image" src="https://github.com/user-attachments/assets/c75a7989-b254-4ce5-a441-c9c381f75441" />) | ![Classic Theme](<img width="447" height="604" alt="image" src="https://github.com/user-attachments/assets/2fa9f12b-53f6-48a3-a920-d3f9572b27b5" />) |
+| ![Modern Theme]( <img width="450" height="596" alt="image" src="https://github.com/user-attachments/assets/c75a7989-b254-4ce5-a441-c9c381f75441" /> ) | ![Classic Theme]( <img width="447" height="604" alt="image" src="https://github.com/user-attachments/assets/2fa9f12b-53f6-48a3-a920-d3f9572b27b5" /> ) |
 | Features the dark blue color palette of the modern Steam client (`#1b2838`), light blue accents (`#66c0f4`), and flat-style buttons. | Features the olive-green VGUI interface (`#4c5844`), beveled borders, the `Tahoma` font, and gold-colored headers (`#c4b550`). |
 
 ---
