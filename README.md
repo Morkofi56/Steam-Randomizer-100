@@ -7,6 +7,12 @@
 * **Баннеры игр:** подгружает обложку выбранной игры напрямую из Steam.
 * **Список 100% игр:** сканирует библиотеку и выводит все полностью пройденные игры.
 * **Две темы оформления:** современный тёмный стиль Steam и классический оливковый интерфейс Steam 2003 (в стиле Half-Life 1 / CS 1.6).
+
+<img width="456" height="549" alt="modern" src="https://github.com/user-attachments/assets/dfc78347-0e81-4fe7-9749-389af76bc27e" /> <img width="457" height="550" alt="modern1" src="https://github.com/user-attachments/assets/fb50dd69-9ded-4b9b-b1cf-fe717c29b4d9" /> <img width="423" height="437" alt="modern2" src="https://github.com/user-attachments/assets/7e0935a3-2422-4c94-9af7-5c5fb7560d36" />
+
+<img width="448" height="550" alt="classic" src="https://github.com/user-attachments/assets/db98ab76-8a5d-423d-be04-bc84840cabd7" /> <img width="457" height="549" alt="classic1" src="https://github.com/user-attachments/assets/360cf798-28b7-4c25-8743-e2a4f8d217e4" /> <img width="423" height="439" alt="classic2" src="https://github.com/user-attachments/assets/ee387f2a-59ff-4b3f-bad1-a43610012fd7" />
+
+
 * **Простой ввод:** достаточно ввести `SteamID64`, короткий ID или обычную ссылку на профиль.
 
 ## 🚀 Запуск из исходного кода
@@ -26,6 +32,7 @@ python -m PyInstaller --onefile --noconsole --icon=icon.ico --add-data "icon.ico
 ```
 
 > **Примечание:** Для работы программы в настройках приватности вашего профиля Steam пункты *«Мой профиль»* и *«Доступ к игровой информации»* должны быть установлены в положение **«Открытый»**.
+
 
 # 🎲 Steam Randomizer 100%
 
