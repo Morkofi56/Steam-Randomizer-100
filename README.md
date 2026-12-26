@@ -18,7 +18,8 @@
 
 | Современный Steam | Классический Steam 2003 (CS 1.6 / HL1) |
 | :---: | :---: |
-| ![Современная тема](<img width="450" height="596" alt="Снимок экрана 2026-12-26 223315" src="https://github.com/user-attachments/assets/72848e7e-8502-49ea-b19e-f6211962376d" />) | ![Классическая тема](<img width="447" height="604" alt="Снимок экрана 2026-12-26 223408" src="https://github.com/user-attachments/assets/c437e2aa-5c43-4b12-b6b0-a561bb83ea2e" />
+| ![Современная тема](<img width="450" height="596" alt="modern" src="https://github.com/user-attachments/assets/169fdf67-acb2-4d5a-b796-f11c6ad86730" />
+) | ![Классическая тема](<img width="447" height="604" alt="Снимок экрана 2026-12-26 223408" src="https://github.com/user-attachments/assets/c437e2aa-5c43-4b12-b6b0-a561bb83ea2e" />
 ) |
 | Тёмно-синяя палитра современного клиента Steam (`#1b2838`), голубые акценты (`#66c0f4`) и плоские кнопки. | Оливково-зелёный интерфейс VGUI (`#4c5844`), рельефные рамки, шрифт `Tahoma` и золотистые заголовки (`#c4b550`). |
 
