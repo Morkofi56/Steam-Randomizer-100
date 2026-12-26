@@ -81,7 +81,7 @@ Switch between two built-in themes anytime using the button in the top-right cor
 
 | Modern Steam | Classic Steam 2003 (CS 1.6 / HL1) |
 | :---: | :---: |
-| ![Modern Theme](modern.png) | ![Classic Theme](classic.png) |
+| ![Modern Theme](modernENG.png) | ![Classic Theme](classicENG.png) |
 | Dark blue palette of the modern Steam client (`#1b2838`), light blue accents (`#66c0f4`), and flat buttons. | Olive-green VGUI interface (`#4c5844`), raised 3D borders, `Tahoma` font, and gold headers (`#c4b550`). |
 
 ---
